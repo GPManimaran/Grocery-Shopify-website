@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopify</title>
+    <link rel="icon" type="image/x-icon" href="https://icon-library.com/images/shopify-icon/shopify-icon-6.jpg">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('https://img.freepik.com/premium-vector/spring-picnic-seamless-pattern_514903-2361.jpg?semt=ais_hybrid&w=740');
+            background-repeat: repeat;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 10px;
+            background-color: #0e0f0e;
+            color: white;
+            position: relative;
+        }
+
+        .menu {
+            cursor: pointer;
+        }
+
+        .category {
+            cursor: pointer;
+        }
+
+        .search-bar {
+            flex-grow: 1;
+            margin: 0 260px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .container {
+            display: flex;
+        }
+
+        .sidebar {
+            width: 200px;
+            background: #3c9950;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            height: 100vh;
+            padding-top: 20px;
+            position: fixed;
+            left: -200px;
+            transition: left 0.3s ease;
+        }
+
+        .sidebar.show {
+            left: 0;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .sidebar a:hover {
+            background: #f1f1f1;
+        }
+
+        .main {
+            margin-left: 200px;
+            padding: 20px;
+            width: calc(100% - 200px);
+            box-sizing: border-box;
+        }
+
+        .category-container {
+            position: relative;
+        }
+        .container-dropdown{
+            background-color: #357c42;
+        }
+
+        .category-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #3c9950;
+            padding: 10px;
+            z-index: 1000;
+        }
+
+        .category-dropdown a {
+            display: block;
+            color: white;
+            padding: 5px 10px;
+            text-decoration: none;
+        }
+
+        .category-dropdown a:hover {
+            background-color: #357c42;
+        }
+
+        #items {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(180px, 1fr)); /* Always 4 columns on desktop */
+            gap: 20px;
+            max-width: none;
+            margin: auto; 
+        }
+
+        .item {
+            width: 90%;
+            flex: 1 1 calc(25% - 20px);
+            max-width: calc(25% - 20px);
+            background: #e2feef;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            padding: 10px;
+            text-align: center;
+            position: relative;
+            max-width: 180px;
+
+        }
+
+        .item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        
+
+        .item .heart {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            color: #ccc;
+        }
+
+        .item .heart.active {
+            color: red;
+        }
+
+        .qty {
+            width: 60px;
+            padding: 5px;
+            text-align: center;
+        }
+
+        button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        #cart {
+            text-align: center;
+            font-size: 18px;
+            margin-top: 30px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="menu" onclick="toggleSidebar()">☰ Menu</div>
+        <div class="search-bar">
+            <input type="text" id="search" placeholder="Search for items...">
+        </div>
+        <div class="category" onclick="toggleCategory()">Category ▼</div>
+    </header>
+
+    <div class="category-container">
+        <div id="categoryDropdown" class="category-dropdown">
+    <a href="{{ url_for('dashboard', category_name='Fruits') }}">Fruits</a>
+    <a href="{{ url_for('dashboard', category_name='Dairy') }}">Dairy</a>
+    <a href="{{ url_for('dashboard', category_name='Bakery') }}">Bakery</a>
+    <a href="{{ url_for('dashboard', category_name='Vegetables') }}">Vegetables</a>
+    <a href="{{ url_for('dashboard', category_name='Spices') }}">Spices</a>
+    <a href="{{ url_for('dashboard', category_name='Meat') }}">Meat</a>
+    <a href="{{ url_for('dashboard', category_name='Condiments') }}">Condiments</a>
+    <a href="{{ url_for('dashboard', category_name='Cooking') }}">Cooking</a>
+    <a href="{{ url_for('dashboard', category_name='Snacks') }}">Snacks</a>
+    <a href="{{ url_for('dashboard', category_name='Grains') }}">Grains</a>
+    <a href="{{ url_for('dashboard', category_name='Legumes') }}">Legumes</a>
+    <a href="{{ url_for('dashboard', category_name='Beverages') }}">Beverages</a>
+    <a href="{{ url_for('dashboard') }}">All Items</a>
+</div>
+
+    </div>
+
+    <div class="container">
+        <div class="sidebar" id="sidebar">
+            <a href="/profile">Profile</a>
+            <a href="/cart">My Cart</a>
+            <a href="/wishlist">Wish Lists</a>
+            <a href="/logout">Logout</a>
+        </div>
+
+        <div class="main">
+            <h2>Welcome back, Mr {{ session['username'] }}</h2>
+            <div id="items">
+                {% for item in items %}
+                <div class="item" data-id="{{ item.id }}" data-price="{{ item.price }}">
+                    <div class="heart{% if item.id|string in wishlist_ids %} active{% endif %}" data-id="{{ item.id }}" onclick="toggleWishlist(this)">♥</div>
+                    <a href="/item/{{ item.id }}">
+                        <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                    </a>
+                    <p><strong>{{ item.name }}</strong></p>
+                    <p>Price: ₹<span class="price">{{ item.price }}</span></p>
+                    <button onclick="addToCart('{{ item._id }}', '{{ item.name }}', '{{ item.price }}', '{{ item.image_url }}')">
+  Add to Cart
+</button>
+
+                </div>
+                {% endfor %} 
+            </div>
+        </div>
+
+    <script>
+        let cart = {};
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('show');
+    }
+
+    function toggleCategory() {
+        const dropdown = document.getElementById('categoryDropdown');
+        dropdown.style.display = (dropdown.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function updatePrice(input) {
+        const item = input.closest('.item');
+        const price = parseInt(item.dataset.price);
+        const qtyElement = item.querySelector('.qty');
+        const qty = qtyElement ? parseInt(qtyElement.value) : 1;
+        item.querySelector('.price').textContent = price * qty;
+    }
+
+    function calculateTotal() {
+        let total = 0;
+        for (let id in cart) {
+            total += cart[id].price;
+        }
+        const totalSpan = document.getElementById('total');
+        if (totalSpan) {
+            totalSpan.textContent = total;
+        }
+    }
+
+function addToCart(id, name, price, imageUrl) {
+  fetch('/add_to_cart', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      item_id: id,
+      name: name,
+      price: parseFloat(price),
+      image_url: imageUrl,
+      qty: 1
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.status === 'success') {
+      alert("Item added to cart!");
+    } else {
+      alert("Failed to add item.");
+    }
+  })
+  .catch(error => console.error('Error:', error));
+}
+
+        function toggleWishlist(element) {
+            element.classList.toggle('active');
+            const itemId = element.getAttribute('data-id');
+
+            fetch('/toggle_wishlist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+               },
+                body: JSON.stringify({ item_id: itemId })
+            })
+            .then(res => {
+                if (!res.ok) {
+                alert("Failed to update wishlist.");
+                }
+            });
+        }
+
+        document.getElementById('search').addEventListener('input', function () {
+            const query = this.value.toLowerCase();
+            document.querySelectorAll('.item').forEach(item => {
+                const name = item.querySelector('strong').textContent.toLowerCase();
+                item.style.display = name.includes(query) ? 'block' : 'none';
+            });
+        });
+</script>
+</body>
+</html>
